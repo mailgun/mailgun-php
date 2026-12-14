@@ -32,5 +32,31 @@ JSON;
         $model = ShowResponseAlias::create(json_decode($json, true));
 
         $this->assertContains('http://example.com/hook_1', $model->getWebhookUrls());
+        $this->assertSame('http://example.com/hook_1', $model->getWebhookUrl());
+    }
+
+    public function testLegacy()
+    {
+        $json =
+        <<<'JSON'
+{
+  "webhook": {
+    "url": "http:\/\/example.com\/hook_legacy"
+  }
+}
+
+JSON;
+        $model = ShowResponseAlias::create(json_decode($json, true));
+
+        $this->assertSame(['http://example.com/hook_legacy'], $model->getWebhookUrls());
+        $this->assertSame('http://example.com/hook_legacy', $model->getWebhookUrl());
+    }
+
+    public function testNoUrls()
+    {
+        $model = ShowResponseAlias::create(['webhook' => []]);
+
+        $this->assertSame([], $model->getWebhookUrls());
+        $this->assertNull($model->getWebhookUrl());
     }
 }
