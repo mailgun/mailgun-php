@@ -30,6 +30,7 @@ final class Event
     private $clientInfo;
     private $reason;
     private $userVariables;
+    private $rawUserVariables;
     private $flags;
     private $routes;
     private $message;
@@ -54,7 +55,10 @@ final class Event
         $model->tags = $data['tags'] ?? [];
         $model->envelope = $data['envelope'] ?? [];
         $model->campaigns = $data['campaigns'] ?? [];
-        $model->userVariables = $data['user-variables'] ?? [];
+        // The API returns a diagnostic string here when the user-variables could not be
+        // decoded (truncated or invalid JSON), so only an array is a usable value.
+        $model->rawUserVariables = $data['user-variables'] ?? null;
+        $model->userVariables = is_array($model->rawUserVariables) ? $model->rawUserVariables : [];
         $model->flags = $data['flags'] ?? [];
         $model->routes = $data['routes'] ?? [];
         $model->message = $data['message'] ?? [];
@@ -148,9 +152,26 @@ final class Event
         return $this->reason;
     }
 
+    /**
+     * The custom user-variables of the event.
+     *
+     * Empty when the event has none, or when the API could not decode them. Use
+     * getRawUserVariables() to tell those two cases apart.
+     */
     public function getUserVariables(): array
     {
         return $this->userVariables;
+    }
+
+    /**
+     * Return user-variables as they are, including the diagnostic string the API returns
+     * when they were truncated or invalid JSON.
+     *
+     * @return mixed
+     */
+    public function getRawUserVariables()
+    {
+        return $this->rawUserVariables;
     }
 
     /**
