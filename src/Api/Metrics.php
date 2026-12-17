@@ -45,6 +45,10 @@ class Metrics extends HttpApi
     /**
      * Query metrics for the total account.
      *
+     * The 'start' and 'end' parameters are optional. When they are omitted the API
+     * defaults 'start' to 7 days before the current time and 'end' to the current
+     * time. A 'duration' is calculated from 'end' and overwrites 'start'.
+     *
      * @param array $payload
      * @param array $requestHeaders
      * @return MetricsResponse
@@ -53,14 +57,14 @@ class Metrics extends HttpApi
      */
     public function loadMetrics(array $payload = [], array $requestHeaders = []): MetricsResponse
     {
-        // Validating required params
-        if (!isset($payload['start']) || !isset($payload['end'])) {
-            throw new Exception("The 'start' and 'end' parameters are required.");
+        // Ensure start and end date are in RFC 2822 format, when they are provided
+        if (array_key_exists('start', $payload)) {
+            Assert::string($payload['start'], "Start date must be in RFC 2822 format");
         }
 
-        // Ensure start and end date are in RFC 2822 format
-        Assert::string($payload['start'], "Start date must be in RFC 2822 format");
-        Assert::stringNotEmpty($payload['end'], "End date must be in RFC 2822 format");
+        if (array_key_exists('end', $payload)) {
+            Assert::stringNotEmpty($payload['end'], "End date must be in RFC 2822 format");
+        }
 
         // Ensure resolution is valid (day, hour, month)
         if (!empty($payload['resolution'])) {
