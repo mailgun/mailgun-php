@@ -54,7 +54,10 @@ final class Event
         $model->tags = $data['tags'] ?? [];
         $model->envelope = $data['envelope'] ?? [];
         $model->campaigns = $data['campaigns'] ?? [];
-        $model->userVariables = $data['user-variables'] ?? [];
+        // The API returns a diagnostic string instead of an array when the
+        // user-variables were truncated or invalid JSON.
+        $userVariables = $data['user-variables'] ?? [];
+        $model->userVariables = \is_array($userVariables) ? $userVariables : [];
         $model->flags = $data['flags'] ?? [];
         $model->routes = $data['routes'] ?? [];
         $model->message = $data['message'] ?? [];

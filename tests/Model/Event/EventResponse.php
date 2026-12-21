@@ -73,4 +73,26 @@ JSON;
         $this->assertEquals('info', $event->getLogLevel());
         $this->assertNotEquals($event->getRawTimestamp(), $event->getTimestamp());
     }
+
+    public function testCreateWithTruncatedUserVariables()
+    {
+        $json =
+        <<<'JSON'
+{
+  "items": [
+    {
+      "id": "czsjqFATSlC3QtAK-C80nw",
+      "timestamp": 1376325780.160809,
+      "event": "accepted",
+      "user-variables": "Could not load user-variables. They were either truncated or invalid JSON"
+    }
+  ],
+  "paging": {}
+}
+JSON;
+        $model = EventResponseAlias::create(json_decode($json, true));
+        $events = $model->getItems();
+        $this->assertCount(1, $events);
+        $this->assertSame([], $events[0]->getUserVariables());
+    }
 }
