@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Mailgun\Api;
 
-use Exception;
 use Mailgun\Assert;
 use Mailgun\Model\Metrics\MetricsResponse;
 use Psr\Http\Client\ClientExceptionInterface;
@@ -49,18 +48,17 @@ class Metrics extends HttpApi
      * @param array $requestHeaders
      * @return MetricsResponse
      * @throws ClientExceptionInterface
-     * @throws Exception
      */
     public function loadMetrics(array $payload = [], array $requestHeaders = []): MetricsResponse
     {
-        // Validating required params
-        if (!isset($payload['start']) || !isset($payload['end'])) {
-            throw new Exception("The 'start' and 'end' parameters are required.");
+        // start and end are optional: the API defaults them (and `duration`
+        // is calculated from `end`). Validate only when provided.
+        if (isset($payload['start'])) {
+            Assert::string($payload['start'], "Start date must be in RFC 2822 format");
         }
-
-        // Ensure start and end date are in RFC 2822 format
-        Assert::string($payload['start'], "Start date must be in RFC 2822 format");
-        Assert::stringNotEmpty($payload['end'], "End date must be in RFC 2822 format");
+        if (isset($payload['end'])) {
+            Assert::stringNotEmpty($payload['end'], "End date must be in RFC 2822 format");
+        }
 
         // Ensure resolution is valid (day, hour, month)
         if (!empty($payload['resolution'])) {
