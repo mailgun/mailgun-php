@@ -44,6 +44,11 @@ final class ShowResponse implements ApiResponse
 
     public function getWebhookUrls(): array
     {
-        return $this->webhook['urls'] ?? [];
+        if (isset($this->webhook['urls'])) {
+            return $this->webhook['urls'];
+        }
+
+        // Legacy webhook payloads carry a single "url" instead of "urls".
+        return isset($this->webhook['url']) ? [$this->webhook['url']] : [];
     }
 }
