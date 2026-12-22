@@ -92,7 +92,7 @@ class MessageBuilder
             return $this->get($params, 'full_name', '');
         }
 
-        return trim(sprintf('%s %s', $this->get($params, 'first', ''), $this->get($params, 'last', '')));
+        return trim(sprintf('%s %s', $this->get($params, 'first', ''), $this->get($params, 'last', '')), " \n\r\t\v\x00");
     }
 
     /**

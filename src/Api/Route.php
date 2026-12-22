@@ -125,7 +125,7 @@ class Route extends HttpApi
         $params = [];
 
         if (!empty($expression)) {
-            $params['expression'] = trim($expression);
+            $params['expression'] = trim($expression, " \n\r\t\v\x00");
         }
 
         foreach ($actions as $action) {
@@ -136,7 +136,7 @@ class Route extends HttpApi
         }
 
         if (!empty($description)) {
-            $params['description'] = trim($description);
+            $params['description'] = trim($description, " \n\r\t\v\x00");
         }
 
         if (!empty($priority)) {
